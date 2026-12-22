@@ -21,6 +21,8 @@ public sealed class ComputerOpponent(PlayerBoard board, Random random) : IOppone
         return Task.CompletedTask;
     }
 
+    public Task<PlayerBoard> RevealAsync(CancellationToken cancellationToken) => Task.FromResult(board);
+
     private Coordinate ChooseShot()
     {
         // Ships never touch, so all open hits belong to one ship.

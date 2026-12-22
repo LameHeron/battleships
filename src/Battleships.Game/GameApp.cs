@@ -6,7 +6,7 @@ using Battleships.Game.Ui;
 namespace Battleships.Game;
 
 /// <summary>Runs the current scene and switches to the next one.</summary>
-public sealed class GameApp
+public sealed class GameApp : IDisposable
 {
     private readonly SeaView _view;
     private bool _pointerOverUi;
@@ -34,6 +34,11 @@ public sealed class GameApp
         var next = Scene.DrawUi(_view);
         _pointerOverUi = Hud.IsPointerOverUi;
         _view.End();
+        if (next != Scene)
+            Dispose();
         Scene = next;
     }
+
+    /// <summary>Lets the current scene close its connection, so that the other player hears about it.</summary>
+    public void Dispose() => (Scene as IDisposable)?.Dispose();
 }

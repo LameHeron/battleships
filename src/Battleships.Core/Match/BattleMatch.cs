@@ -9,7 +9,6 @@ public enum Side
 /// <summary>A match seen from the local player's side, against the computer or a remote player.</summary>
 public sealed class BattleMatch
 {
-    private readonly IOpponent _opponent;
     private bool _busy;
 
     public BattleMatch(PlayerBoard board, IOpponent opponent, Side firstTurn)
@@ -17,11 +16,12 @@ public sealed class BattleMatch
         if (!board.IsReady)
             throw new ArgumentException("The fleet is not fully placed", nameof(board));
         Board = board;
-        _opponent = opponent;
+        Opponent = opponent;
         Turn = firstTurn;
     }
 
     public PlayerBoard Board { get; }
+    internal IOpponent Opponent { get; }
     public TargetBoard Target { get; } = new();
     public Side Turn { get; private set; }
 
@@ -39,7 +39,7 @@ public sealed class BattleMatch
             if (!Target.CanShoot(target))
                 throw new InvalidOperationException($"Cannot shoot at {target}");
 
-            var result = await _opponent.ReceiveShotAsync(target, cancellationToken);
+            var result = await Opponent.ReceiveShotAsync(target, cancellationToken);
             Target.Record(target, result);
             EndShot(result);
             return result;
@@ -58,10 +58,10 @@ public sealed class BattleMatch
         Begin(Side.Opponent);
         try
         {
-            var target = await _opponent.ChooseShotAsync(cancellationToken);
+            var target = await Opponent.ChooseShotAsync(cancellationToken);
             var result = Board.ReceiveShot(target);
             EndShot(result);
-            await _opponent.ReportShotAsync(target, result, cancellationToken);
+            await Opponent.ReportShotAsync(target, result, cancellationToken);
             return (target, result);
         }
         finally
@@ -69,6 +69,12 @@ public sealed class BattleMatch
             _busy = false;
         }
     }
+
+    /// <summary>The opponent's board, once the match is over.</summary>
+    public Task<PlayerBoard> RevealOpponentAsync(CancellationToken cancellationToken = default) =>
+        Winner is null
+            ? throw new InvalidOperationException("The match is not over")
+            : Opponent.RevealAsync(cancellationToken);
 
     private void Begin(Side side)
     {

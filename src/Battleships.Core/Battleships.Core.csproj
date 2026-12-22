@@ -1,3 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Game rules only: no BRUTAL, graphics or sockets here. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Battleships.Core.Tests" />
+  </ItemGroup>
 </Project>

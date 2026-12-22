@@ -60,6 +60,22 @@ internal static class Hud
 
     public static void EndButtons() => ImGui.End();
 
+    /// <summary>A panel in the middle of the window for a column of <see cref="ListButton"/>.</summary>
+    public static bool BeginList(string title)
+    {
+        ImGui.SetNextWindowPos(ImGui.GetIO().DisplaySize / 2, ImGuiCond.Always, new float2(0.5f, 0.5f));
+        ImGui.SetNextWindowBgAlpha(0.85f);
+        var visible = ImGui.Begin("List"u8, Panel);
+        ImGui.Text(title);
+        return visible;
+    }
+
+    /// <param name="id">Tells apart buttons with the same text.</param>
+    public static bool ListButton(string text, ulong id) =>
+        ImGui.Button($"{text}##{id}", new float2(360, 0));
+
+    public static void EndList() => ImGui.End();
+
     /// <summary>Text centered on a window position from (0, 0) to (1, 1), behind the panels.</summary>
     public static void Label(float2 position, string text)
     {

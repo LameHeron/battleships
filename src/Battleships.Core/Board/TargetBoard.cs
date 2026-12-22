@@ -44,6 +44,8 @@ public sealed class TargetBoard
         }
 
         var ship = ConnectedHits(target);
+        if (ship.Any(cell => cell.Row != target.Row) && ship.Any(cell => cell.Column != target.Column))
+            throw new InvalidOperationException("The hits do not form a straight ship");
         if (!_afloat.Remove(ship.Count))
             throw new InvalidOperationException($"No ship of length {ship.Count} is left to sink");
 

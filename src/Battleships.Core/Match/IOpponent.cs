@@ -14,4 +14,7 @@ public interface IOpponent
 
     /// <summary>Tells the opponent how their last shot ended.</summary>
     Task ReportShotAsync(Coordinate target, ShotResult result, CancellationToken cancellationToken);
+
+    /// <summary>After the match, shows where the opponent's ships were.</summary>
+    Task<PlayerBoard> RevealAsync(CancellationToken cancellationToken);
 }

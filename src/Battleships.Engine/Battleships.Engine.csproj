@@ -9,6 +9,7 @@
     <PackageReference Include="Ahwoo.Brutal.ImGui" />
     <PackageReference Include="Ahwoo.Brutal.ImGui.Backends" />
     <PackageReference Include="Ahwoo.Brutal.Numerics" />
+    <PackageReference Include="Ahwoo.Brutal.RakNet" />
     <PackageReference Include="Ahwoo.Brutal.ShaderC" />
     <PackageReference Include="Ahwoo.Brutal.Stb" />
     <PackageReference Include="Ahwoo.Brutal.Vulkan" />

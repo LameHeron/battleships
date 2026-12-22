@@ -6,9 +6,9 @@ using Battleships.Game.Ui;
 namespace Battleships.Game.Scenes;
 
 /// <summary>The player arranges the fleet: shuffles it, or picks ships up and puts them down.</summary>
-public sealed class PlacementScene(Random random) : IScene
+public sealed class PlacementScene(Random random, PlayerBoard? board = null) : IScene
 {
-    private PlayerBoard _board = PlayerBoard.CreateRandom(random);
+    private PlayerBoard _board = board ?? PlayerBoard.CreateRandom(random);
     private Ship? _held;
     private bool _heldIsOverBoard;
 
@@ -81,8 +81,15 @@ public sealed class PlacementScene(Random random) : IScene
                 _held = null;
             }
 
-            if (Hud.Button("Start battle", enabled: _board.IsReady))
-                next = new BattleScene(_board, new ComputerOpponent(PlayerBoard.CreateRandom(random), random), random);
+            if (Hud.Button("Play the computer", enabled: _board.IsReady))
+            {
+                var computer = new ComputerOpponent(PlayerBoard.CreateRandom(random), random);
+                var firstTurn = random.Next(2) == 0 ? Side.Player : Side.Opponent;
+                next = new BattleScene(new BattleMatch(_board, computer, firstTurn), random);
+            }
+
+            if (Hud.Button("Play on local network", enabled: _board.IsReady))
+                next = new LobbyScene(_board, random);
         }
 
         Hud.EndButtons();

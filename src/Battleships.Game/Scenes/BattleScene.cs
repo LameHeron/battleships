@@ -1,4 +1,5 @@
 using Battleships.Core;
+using Battleships.Engine.Networking;
 using Battleships.Engine.Platform;
 using Battleships.Game.Presentation;
 using Battleships.Game.Ui;
@@ -9,13 +10,15 @@ namespace Battleships.Game.Scenes;
 /// The match itself. An opponent's answer may take time, so the scene keeps drawing while it waits
 /// and never blocks.
 /// </summary>
-public sealed class BattleScene : IScene
+public sealed class BattleScene : IScene, IDisposable
 {
     private const float FlightSeconds = 0.7f;
     private const float AimSeconds = 0.6f;
+    private const string PlayerLeft = "The other player left or the connection was lost";
 
     private readonly BattleMatch _match;
     private readonly Random _random;
+    private readonly LocalPeer? _connection;
 
     // The board that is being shot at, the cell, and how far the shell has flown (0 to 1).
     private (Side Side, Coordinate Cell, float Progress)? _shell;
@@ -25,11 +28,13 @@ public sealed class BattleScene : IScene
     private float _pause = AimSeconds;
     private string _news = "";
 
-    public BattleScene(PlayerBoard board, IOpponent opponent, Random random)
-    {
-        _match = new BattleMatch(board, opponent, random.Next(2) == 0 ? Side.Player : Side.Opponent);
-        _random = random;
-    }
+    // Why the match stopped before anyone won.
+    private string? _stopped;
+    private Task<PlayerBoard>? _reveal;
+
+    /// <param name="connection">The connection to a remote player. The scene closes it at the end.</param>
+    public BattleScene(BattleMatch match, Random random, LocalPeer? connection = null) =>
+        (_match, _random, _connection) = (match, random, connection);
 
     public IReadOnlyList<Side> VisibleSides { get; } = [Side.Player, Side.Opponent];
 
@@ -38,11 +43,12 @@ public sealed class BattleScene : IScene
     /// <summary>True when nothing is flying and it is the player's turn.</summary>
     public bool CanShoot =>
         _shell is null && _playerShot is null && _opponentShot is null
-        && _match.Winner is null && _match.Turn == Side.Player;
+        && _stopped is null && _match.Winner is null && _match.Turn == Side.Player;
 
     public void Update(FrameInput input, SeaView view, float seconds)
     {
         _aimed = null;
+        _connection?.Poll();
 
         if (_shell is { } shell)
         {
@@ -56,14 +62,27 @@ public sealed class BattleScene : IScene
         if (_playerShot is { IsCompleted: true } playerShot)
         {
             _playerShot = null;
-            _news = Describe(playerShot.GetAwaiter().GetResult(), "You");
+            if (!StopIfFailed(playerShot))
+                _news = Describe(playerShot.Result, "You");
         }
 
-        if (_match.Winner is not null || _playerShot is not null)
+        if (_match.Winner is not null)
+        {
+            _reveal ??= _match.RevealOpponentAsync();
+            return;
+        }
+
+        if (_stopped is not null || _playerShot is not null)
             return;
 
-        if (_match.Turn == Side.Player)
+        if (_opponentShot is null && _match.Turn == Side.Player)
         {
+            if (_connection is { State: PeerState.Closed })
+            {
+                _stopped = PlayerLeft;
+                return;
+            }
+
             if (view.CellAt(input.Pointer, Side.Opponent) is not { } cell || !_match.Target.CanShoot(cell))
                 return;
             _aimed = cell;
@@ -81,9 +100,15 @@ public sealed class BattleScene : IScene
             _opponentShot = _match.WaitForOpponentAsync();
         }
 
-        if (_opponentShot.IsCompleted)
-            _shell = (Side.Player, _opponentShot.GetAwaiter().GetResult().Target, 0);
+        if (!_opponentShot.IsCompleted)
+            return;
+        if (StopIfFailed(_opponentShot))
+            _opponentShot = null;
+        else
+            _shell = (Side.Player, _opponentShot.Result.Target, 0);
     }
+
+    public void Dispose() => _connection?.Dispose();
 
     public void Draw(SeaView view)
     {
@@ -102,6 +127,9 @@ public sealed class BattleScene : IScene
 
         foreach (var ship in _match.Target.SunkShips)
             view.DrawShip(Side.Opponent, ship, sunk: true);
+        if (_shell is null && _reveal is { IsCompletedSuccessfully: true })
+            foreach (var ship in _reveal.Result.Ships.Where(ship => _match.Target[ship.Start] != TargetCell.Sunk))
+                view.DrawShip(Side.Opponent, ship);
         for (var row = 0; row < GameRules.BoardSize; row++)
         for (var column = 0; column < GameRules.BoardSize; column++)
         {
@@ -131,6 +159,7 @@ public sealed class BattleScene : IScene
         Hud.Title(
             winner switch
             {
+                _ when _stopped is not null => "The match stopped",
                 Side.Player => "Victory!",
                 Side.Opponent => "Defeat",
                 _ when _shell is { Side: Side.Opponent } || _playerShot is not null => "Fire!",
@@ -139,6 +168,8 @@ public sealed class BattleScene : IScene
             },
             winner switch
             {
+                _ when _stopped is not null => _stopped,
+                _ when winner is not null && _reveal?.Exception?.InnerException is ProtocolException cheat => cheat.Message,
                 Side.Player => "The enemy fleet is sunk",
                 Side.Opponent => "Your fleet is sunk",
                 _ => _news.Length > 0 ? _news : "Click a cell on the right board to shoot",
@@ -147,9 +178,10 @@ public sealed class BattleScene : IScene
         view.DrawCaption(Side.Opponent, $"Enemy fleet: {_match.Target.Afloat.Count} afloat");
 
         IScene next = this;
-        if (winner is not null)
+        var isOver = winner is not null || _stopped is not null;
+        if (isOver || _connection is not null)
         {
-            if (Hud.BeginButtons() && Hud.Button("Play again"))
+            if (Hud.BeginButtons() && Hud.Button(isOver ? "Play again" : "Leave the match"))
                 next = new PlacementScene(_random);
             Hud.EndButtons();
         }
@@ -165,8 +197,18 @@ public sealed class BattleScene : IScene
             return;
         }
 
-        _news = Describe(_opponentShot!.GetAwaiter().GetResult().Result, "The enemy");
+        _news = Describe(_opponentShot!.Result.Result, "The enemy");
         _opponentShot = null;
+    }
+
+    private bool StopIfFailed(Task task)
+    {
+        if (task.IsCompletedSuccessfully)
+            return false;
+        _stopped = task.IsCanceled ? PlayerLeft
+            : task.Exception?.InnerException is ProtocolException error ? error.Message
+            : throw task.Exception!;
+        return true;
     }
 
     private static string Describe(ShotResult result, string who) =>

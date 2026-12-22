@@ -37,10 +37,16 @@ player and the remote player both implement.
 
 ## Network play
 
-- `Core/Protocol` holds the messages, `Engine/Networking` holds the RakNet connection.
-- Over the internet, each player learns their own public address from a public STUN server, and the
-  players exchange it as an invite code. Moves then go directly between them. This is planned, not
-  built, and it cannot get through every router.
+- On a local network one player creates a game and the other joins it from the list. Other computers
+  on the network see the game under the computer's name.
+- `Core/Protocol` holds the messages, `Engine/Networking` holds the RakNet connection. A host uses
+  the first free UDP port from 47820 to 47823. The system may ask to allow local network access or
+  incoming connections; the game cannot be found without it.
+- Before the match the players swap a hash of their fleet, and after it the fleet itself, so a
+  player who moved ships or lied about a shot is found out.
+- Over the internet, each player will learn their own public address from a public STUN server, and
+  the players will exchange it as an invite code. Moves then go directly between them. This is
+  planned, not built, and it cannot get through every router.
 - To find games on a local network, broadcast to each network interface's own broadcast address.
   `255.255.255.255` fails on macOS when a VPN is the default route.
 
