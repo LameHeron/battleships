@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Battleships.Core/Battleships.Core.csproj" />
+    <Project Path="src/Battleships.Engine/Battleships.Engine.csproj" />
+    <Project Path="src/Battleships.Game/Battleships.Game.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Battleships.Core.Tests/Battleships.Core.Tests.csproj" />
+  </Folder>
+</Solution>

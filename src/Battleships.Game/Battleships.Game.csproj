@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Battleships</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Battleships.Core/Battleships.Core.csproj" />
+    <ProjectReference Include="../Battleships.Engine/Battleships.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../assets/content/**/*" Exclude="../../assets/content/**/.*"
+             LinkBase="assets" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The BRUTAL licence requires this file next to the game. -->
+    <Content Include="../../NOTICE.txt" Link="NOTICE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

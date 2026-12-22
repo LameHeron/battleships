@@ -1,0 +1,41 @@
+# Battleships
+
+A free 3D Battleships game for desktop, built with C# and the
+[BRUTAL](https://github.com/ahwootech/BRUTAL) framework. Play against the computer, or against
+another person over a direct connection with no game server.
+
+## Run
+
+Requires the .NET 10 SDK.
+
+```sh
+dotnet run --project src/Battleships.Game
+dotnet test
+```
+
+The game opens an empty window for now. Press Escape to close it.
+
+## Structure
+
+| Path | What goes there |
+| --- | --- |
+| `assets/source` | Editable originals (`.blend`, `.psd`). Not shipped. |
+| `assets/content` | Files the game loads. The build copies them to `assets/` next to the game. |
+| `src/Battleships.Core` | Rules, computer player, network messages. No BRUTAL, graphics or sockets. |
+| `src/Battleships.Engine` | Our layer over BRUTAL: window, rendering, asset loading, audio, network connection. |
+| `src/Battleships.Game` | The application: scenes, 3D presentation, UI. Connects Core and Engine. |
+| `tests` | Automated tests. |
+
+Core and Engine do not reference each other. The match talks to `IOpponent`, which the computer
+player and the remote player both implement.
+
+## Network play
+
+- `Core/Protocol` holds the messages, `Engine/Networking` holds the RakNet connection.
+- To find games on a local network, broadcast to each network interface's own broadcast address.
+  `255.255.255.255` fails on macOS when a VPN is the default route.
+
+## BRUTAL licence
+
+The game must show the BRUTAL logo before gameplay, include the copyright notice in its credits,
+and ship `NOTICE.txt`. The logo is in `assets/content/branding`.
