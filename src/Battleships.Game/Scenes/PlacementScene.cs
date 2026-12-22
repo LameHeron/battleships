@@ -88,8 +88,11 @@ public sealed class PlacementScene(Random random, PlayerBoard? board = null) : I
                 next = new BattleScene(new BattleMatch(_board, computer, firstTurn), random);
             }
 
-            if (Hud.Button("Play on local network", enabled: _board.IsReady))
+            if (Hud.Button("Local network", enabled: _board.IsReady))
                 next = new LobbyScene(_board, random);
+
+            if (Hud.Button("Internet", enabled: _board.IsReady))
+                next = new InternetScene(_board, random);
         }
 
         Hud.EndButtons();

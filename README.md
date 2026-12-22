@@ -44,9 +44,13 @@ player and the remote player both implement.
   incoming connections; the game cannot be found without it.
 - Before the match the players swap a hash of their fleet, and after it the fleet itself, so a
   player who moved ships or lied about a shot is found out.
-- Over the internet, each player will learn their own public address from a public STUN server, and
-  the players will exchange it as an invite code. Moves then go directly between them. This is
-  planned, not built, and it cannot get through every router.
+- Over the internet there is no game server either. Each game asks two public STUN servers
+  (Cloudflare and Google) for its own public address and shows it as an invite code. The players send
+  each other their codes, for example in a chat, and both enter them. Then both games send packets to
+  each other, which makes the routers let the connection through.
+- This cannot get through every router: it fails when a router uses a new port for each address, as
+  some mobile networks and VPNs do. Two computers behind the same router should use the local network.
+- An invite code contains the player's internet address and is not encrypted.
 - To find games on a local network, broadcast to each network interface's own broadcast address.
   `255.255.255.255` fails on macOS when a VPN is the default route.
 

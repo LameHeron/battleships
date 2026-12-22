@@ -18,7 +18,7 @@ public sealed class BattleScene : IScene, IDisposable
 
     private readonly BattleMatch _match;
     private readonly Random _random;
-    private readonly LocalPeer? _connection;
+    private readonly PeerConnection? _connection;
 
     // The board that is being shot at, the cell, and how far the shell has flown (0 to 1).
     private (Side Side, Coordinate Cell, float Progress)? _shell;
@@ -33,7 +33,7 @@ public sealed class BattleScene : IScene, IDisposable
     private Task<PlayerBoard>? _reveal;
 
     /// <param name="connection">The connection to a remote player. The scene closes it at the end.</param>
-    public BattleScene(BattleMatch match, Random random, LocalPeer? connection = null) =>
+    public BattleScene(BattleMatch match, Random random, PeerConnection? connection = null) =>
         (_match, _random, _connection) = (match, random, connection);
 
     public IReadOnlyList<Side> VisibleSides { get; } = [Side.Player, Side.Opponent];

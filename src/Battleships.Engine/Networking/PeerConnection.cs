@@ -25,11 +25,11 @@ public enum PeerState
 public sealed record FoundGame(string Name, ulong Id, string Address, ushort Port);
 
 /// <summary>
-/// One direct connection between two computers on a local network, without a server. Nothing happens
+/// One direct connection between two computers, without a server. Nothing happens
 /// on its own: call <see cref="Poll"/> every frame. Tasks from <see cref="ReceiveAsync"/> complete
 /// inside Poll, so the code that awaits them stays on the game's thread.
 /// </summary>
-public sealed class LocalPeer : IDisposable
+public sealed class PeerConnection : IDisposable
 {
     // Several ports, so that two copies of the game on one computer can both host.
     private const ushort FirstPort = 47820;
@@ -39,6 +39,7 @@ public sealed class LocalPeer : IDisposable
     private const int MaxWaitingMessages = 32;
     private static readonly TimeSpan SearchInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan ForgetAfter = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan AttemptInterval = TimeSpan.FromSeconds(0.5);
 
     private readonly RakPeerInstance _raknet = RakNetLibrary.CreateInstance();
     private readonly byte[] _signature;
@@ -47,14 +48,20 @@ public sealed class LocalPeer : IDisposable
     private TaskCompletionSource<byte[]>? _receiver;
     private SystemAddress _other;
     private DateTime _nextSearch;
+    private bool _isDisposed;
 
-    private LocalPeer(string gameId) => _signature = Encoding.ASCII.GetBytes(gameId + "|");
+    // Only for a connection over the internet.
+    private IPEndPoint? _friend;
+    private DateTime _nextAttempt;
+
+    private PeerConnection(string gameId) => _signature = Encoding.ASCII.GetBytes(gameId + "|");
 
     /// <summary>What other players see in their list.</summary>
     public string Name { get; private init; } = "";
 
     public PeerState State { get; private set; }
     public bool IsHost { get; private init; }
+    public int LocalPort { get; private set; }
 
     /// <summary>True after a game that was found could not be joined.</summary>
     public bool JoinFailed { get; private set; }
@@ -63,9 +70,9 @@ public sealed class LocalPeer : IDisposable
 
     /// <param name="gameId">Only peers with the same id see each other. Include the protocol version.</param>
     /// <param name="name">What other players see in their list.</param>
-    public static LocalPeer Host(string gameId, string name)
+    public static PeerConnection Host(string gameId, string name)
     {
-        var peer = new LocalPeer(gameId) { IsHost = true, State = PeerState.Hosting, Name = CleanName(name) };
+        var peer = new PeerConnection(gameId) { IsHost = true, State = PeerState.Hosting, Name = CleanName(name) };
         for (var port = FirstPort; port < FirstPort + PortCount; port++)
         {
             if (!peer.TryStart(port))
@@ -79,25 +86,40 @@ public sealed class LocalPeer : IDisposable
         throw new InvalidOperationException("All network ports of the game are in use");
     }
 
-    public static LocalPeer Search(string gameId)
+    public static PeerConnection Search(string gameId)
     {
-        var peer = new LocalPeer(gameId) { State = PeerState.Searching };
+        var peer = new PeerConnection(gameId) { State = PeerState.Searching };
         if (peer.TryStart(0))
             return peer;
         peer.Dispose();
         throw new InvalidOperationException("The network is not available");
     }
 
+    /// <summary>
+    /// Connects to a player whose public address is known. Both sides do this and send packets to each
+    /// other, which makes each router let the other side's packets in. It keeps trying until disposed.
+    /// </summary>
+    /// <param name="localPort">The port that the player's own public address belongs to.</param>
+    /// <param name="isHost">Exactly one of the two must be the host.</param>
+    public static PeerConnection OverInternet(int localPort, IPEndPoint friend, bool isHost)
+    {
+        var peer = new PeerConnection("") { IsHost = isHost, State = PeerState.Connecting, _friend = friend };
+        if (!peer.TryStart(localPort))
+        {
+            peer.Dispose();
+            throw new InvalidOperationException("The network port is in use");
+        }
+
+        if (isHost)
+            peer._raknet.SetMaximumIncomingConnections(1);
+        return peer;
+    }
+
     public void Join(FoundGame game)
     {
         if (State != PeerState.Searching)
             throw new InvalidOperationException($"Cannot join while {State}");
-        unsafe
-        {
-            var result = _raknet.Connect(Encoding.ASCII.GetBytes(game.Address + '\0'), game.Port, default, null);
-            JoinFailed = result != ConnectionAttemptResult.ConnectionAttemptStarted;
-        }
-
+        JoinFailed = !TryConnect(game.Address, game.Port);
         if (!JoinFailed)
             State = PeerState.Connecting;
     }
@@ -130,6 +152,8 @@ public sealed class LocalPeer : IDisposable
             return;
         if (State == PeerState.Searching)
             SearchAgain();
+        if (State == PeerState.Connecting && _friend is not null)
+            ReachFriend(_friend);
 
         for (var packet = _raknet.Receive(); packet != null; packet = _raknet.Receive())
         {
@@ -146,6 +170,10 @@ public sealed class LocalPeer : IDisposable
 
     public void Dispose()
     {
+        // RakNet's memory is not managed, so a second call would crash the process.
+        if (_isDisposed)
+            return;
+        _isDisposed = true;
         if (_raknet.IsActive())
             _raknet.Shutdown(300);
         Close();
@@ -159,14 +187,19 @@ public sealed class LocalPeer : IDisposable
             case DefaultMessageIDTypes.UnconnectedPong when State == PeerState.Searching:
                 RememberGame(data, sender, id);
                 break;
-            case DefaultMessageIDTypes.NewIncomingConnection when State == PeerState.Hosting:
+            case DefaultMessageIDTypes.NewIncomingConnection
+                when _friend is not null && sender.ToString() != _friend.Address.ToString():
+                _raknet.CloseConnection(new AddressOrGUID(sender), true); // A stranger found the port.
+                break;
+            case DefaultMessageIDTypes.NewIncomingConnection
+                when State == PeerState.Hosting || State == PeerState.Connecting && IsHost:
             case DefaultMessageIDTypes.ConnectionRequestAccepted when State == PeerState.Connecting:
                 _other = sender;
                 State = PeerState.Connected;
                 _raknet.SetOfflinePingResponse([]); // Leave other players' lists.
                 break;
-            case DefaultMessageIDTypes.ConnectionAttemptFailed when State == PeerState.Connecting:
-            case DefaultMessageIDTypes.NoFreeIncomingConnections when State == PeerState.Connecting:
+            case DefaultMessageIDTypes.ConnectionAttemptFailed when State == PeerState.Connecting && _friend is null:
+            case DefaultMessageIDTypes.NoFreeIncomingConnections when State == PeerState.Connecting && _friend is null:
                 JoinFailed = true;
                 _games.Clear();
                 State = PeerState.Searching;
@@ -210,7 +243,26 @@ public sealed class LocalPeer : IDisposable
     private bool TryStart(int port)
     {
         var socket = new SocketDescriptor((ushort)port);
+        LocalPort = port;
         return _raknet.Startup(1, new Span<SocketDescriptor>(ref socket)) == StartupResult.RaknetStarted;
+    }
+
+    private unsafe bool TryConnect(string address, int port) =>
+        _raknet.Connect(Encoding.ASCII.GetBytes(address + '\0'), (ushort)port, default, null)
+        == ConnectionAttemptResult.ConnectionAttemptStarted;
+
+    private void ReachFriend(IPEndPoint friend)
+    {
+        var now = DateTime.UtcNow;
+        if (now < _nextAttempt)
+            return;
+        _nextAttempt = now + AttemptInterval;
+
+        // The host only has to open its router. While an attempt is running, Connect does nothing.
+        if (IsHost)
+            _raknet.Ping(Encoding.ASCII.GetBytes(friend.Address + "\0"), (ushort)friend.Port, false);
+        else
+            TryConnect(friend.Address.ToString(), friend.Port);
     }
 
     private void SearchAgain()

@@ -16,4 +16,7 @@
     <PackageReference Include="Ahwoo.Brutal.Vulkan.Abstractions" />
     <PackageReference Include="Ahwoo.Brutal.Vulkan.Vma" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Battleships.Engine.Tests" />
+  </ItemGroup>
 </Project>

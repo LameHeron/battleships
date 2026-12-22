@@ -16,14 +16,14 @@ public sealed class LobbyScene : IScene, IDisposable
     private readonly Random _random;
 
     // Null when the network is not available, and after the battle has taken the connection over.
-    private LocalPeer? _peer;
-    private Task<BattleMatch>? _starting;
+    private PeerConnection? _peer;
+    private MatchStart? _start;
     private string? _problem;
 
     public LobbyScene(PlayerBoard board, Random random)
     {
         (_board, _random) = (board, random);
-        Open(() => LocalPeer.Search(GameId));
+        Open(() => PeerConnection.Search(GameId));
     }
 
     public IReadOnlyList<Side> VisibleSides { get; } = [Side.Player];
@@ -32,20 +32,14 @@ public sealed class LobbyScene : IScene, IDisposable
     {
         if (_peer is null)
             return;
-        _peer.Poll();
+        _start!.Update();
 
         if (_peer.JoinFailed)
             _problem = "Could not join that game";
-        if (_peer.State == PeerState.Connected)
-            _starting ??= RemoteOpponent.StartMatchAsync(new PeerChannel(_peer), _board, _peer.IsHost, _random);
-
-        // The match may be ready even if the other player has left since: the battle reports that.
-        if (_starting is { IsCompleted: true, IsCompletedSuccessfully: false })
+        if (_start.Problem is { } problem)
         {
-            _problem = _starting.Exception?.InnerException is ProtocolException error
-                ? error.Message
-                : "The other player left";
-            Open(() => LocalPeer.Search(GameId));
+            _problem = problem;
+            Open(() => PeerConnection.Search(GameId));
         }
     }
 
@@ -58,9 +52,8 @@ public sealed class LobbyScene : IScene, IDisposable
 
     public IScene DrawUi(SeaView view)
     {
-        if (_starting is { IsCompletedSuccessfully: true })
+        if (_start?.TryBegin() is { } battle)
         {
-            var battle = new BattleScene(_starting.Result, _random, _peer);
             _peer = null;
             return battle;
         }
@@ -84,13 +77,13 @@ public sealed class LobbyScene : IScene, IDisposable
             if (state is null or PeerState.Searching && Hud.Button("Create a game"))
             {
                 _problem = null;
-                Open(() => LocalPeer.Host(GameId, Environment.MachineName));
+                Open(() => PeerConnection.Host(GameId, Environment.MachineName));
             }
 
             if (state is not (null or PeerState.Searching) && Hud.Button("Cancel"))
             {
                 _problem = null;
-                Open(() => LocalPeer.Search(GameId));
+                Open(() => PeerConnection.Search(GameId));
             }
 
             if (Hud.Button("Back"))
@@ -103,7 +96,7 @@ public sealed class LobbyScene : IScene, IDisposable
 
     public void Dispose() => _peer?.Dispose();
 
-    private void DrawGames(LocalPeer peer)
+    private void DrawGames(PeerConnection peer)
     {
         if (Hud.BeginList(peer.Games.Count == 0 ? "Looking for games..." : "Games on this network"))
             foreach (var game in peer.Games)
@@ -117,14 +110,15 @@ public sealed class LobbyScene : IScene, IDisposable
         Hud.EndList();
     }
 
-    private void Open(Func<LocalPeer> open)
+    private void Open(Func<PeerConnection> open)
     {
         _peer?.Dispose();
         _peer = null;
-        _starting = null;
+        _start = null;
         try
         {
             _peer = open();
+            _start = new MatchStart(_peer, _board, _random);
         }
         catch (InvalidOperationException error)
         {

@@ -1,3 +1,4 @@
+using System.Text;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 
@@ -9,6 +10,8 @@ internal static class Hud
     private const ImGuiWindowFlags Panel =
         ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize
         | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings;
+
+    private const float FieldWidth = 330;
 
     public static bool IsPointerOverUi => ImGui.GetIO().WantCaptureMouse;
 
@@ -75,6 +78,47 @@ internal static class Hud
         ImGui.Button($"{text}##{id}", new float2(360, 0));
 
     public static void EndList() => ImGui.End();
+
+    public static void Text(string text) => ImGui.Text(text);
+
+    public static void Note(string text)
+    {
+        ImGui.PushFont(default, 15);
+        ImGui.Text(text);
+        ImGui.PopFont();
+    }
+
+    /// <summary>Large text with room for a <see cref="RowButton"/> after it.</summary>
+    public static void Code(string text)
+    {
+        ImGui.PushFont(default, 30);
+        ImGui.Text(text);
+        ImGui.PopFont();
+        ImGui.SameLine(FieldWidth + 30);
+    }
+
+    /// <param name="buffer">Text that ends with a zero byte.</param>
+    public static void TextField(string id, byte[] buffer)
+    {
+        ImGui.SetNextItemWidth(FieldWidth);
+        ImGui.InputText($"##{id}", buffer, ImGuiInputTextFlags.CharsUppercase);
+        ImGui.SameLine(FieldWidth + 30);
+    }
+
+    public static bool RowButton(string text) => ImGui.Button(text, new float2(110, 0));
+
+    public static string TextOf(byte[] buffer) =>
+        Encoding.ASCII.GetString(buffer, 0, Math.Max(0, Array.IndexOf(buffer, (byte)0)));
+
+    public static void CopyText(string text) => ImGui.SetClipboardText(text);
+
+    /// <summary>Replaces the text of a field with the clipboard's text.</summary>
+    public static void PasteText(byte[] buffer)
+    {
+        var text = ImGui.GetClipboardText().ToString().Trim();
+        Array.Clear(buffer);
+        Encoding.ASCII.GetBytes(text.AsSpan(0, Math.Min(text.Length, buffer.Length - 1)), buffer);
+    }
 
     /// <summary>Text centered on a window position from (0, 0) to (1, 1), behind the panels.</summary>
     public static void Label(float2 position, string text)
