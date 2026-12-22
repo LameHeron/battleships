@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f86a8"/>
+      <stop offset="1" stop-color="#d3ecf2"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#19627f"/>
+      <stop offset="1" stop-color="#0a2c40"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5862"/>
+      <stop offset="1" stop-color="#222c34"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="1024" height="1024" rx="228"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="url(#sky)"/>
+    <!-- Target -->
+    <g fill="none" stroke="#ffb51f" stroke-width="40">
+      <circle cx="512" cy="400" r="270"/>
+      <path d="M512 64v140M176 400h132M848 400h-132" stroke-linecap="round"/>
+    </g>
+    <!-- Superstructure -->
+    <g fill="#e8eef1">
+      <path d="M492 250h40v130h-40z"/>
+      <path d="M440 340h150v100H440z"/>
+      <path d="M390 430h270v130H390z"/>
+    </g>
+    <path d="M462 366h106v34H462z" fill="#19526c"/>
+    <path d="M300 400h74v160h-74z" fill="#d8402a"/>
+    <path d="M300 400h74v36h-74z" fill="#222c34"/>
+    <!-- Guns -->
+    <g fill="#36434c">
+      <path d="M690 560v-44q0-26 26-26h58q26 0 26 26v44z"/>
+      <path d="M786 500l122-34 8 28-122 40z"/>
+      <path d="M180 560v-34q0-26 26-26h38q26 0 26 26v34z"/>
+      <path d="M190 508l-88-26-8 26 88 34z"/>
+    </g>
+    <!-- Hull -->
+    <path d="M92 552h850q-28 150-122 250H190Q112 690 92 552z" fill="url(#hull)"/>
+    <path d="M92 552h850l-7 34H97z" fill="#e8eef1"/>
+    <!-- Sea -->
+    <path d="M0 730q64-56 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0v294H0z" fill="url(#sea)"/>
+    <path d="M0 730q64-56 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0" fill="none" stroke="#bfe6f0" stroke-width="22"/>
+    <path d="M-64 866q64-56 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0 128 0" fill="none" stroke="#3d8fae" stroke-width="20"/>
+  </g>
+</svg>

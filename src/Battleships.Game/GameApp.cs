@@ -1,4 +1,5 @@
 using Battleships.Engine.Platform;
+using Battleships.Engine.Rendering;
 using Battleships.Game.Presentation;
 using Battleships.Game.Scenes;
 using Battleships.Game.Ui;
@@ -11,11 +12,12 @@ public sealed class GameApp : IDisposable
     private readonly SeaView _view;
     private bool _pointerOverUi;
 
-    public GameApp(SeaView view, Random random)
+    /// <param name="engineLogo">The BRUTAL logo. Its licence requires showing it before the game.</param>
+    public GameApp(SeaView view, Image engineLogo, Random random)
     {
         _view = view;
         Hud.ApplyStyle();
-        Scene = new PlacementScene(random);
+        Scene = new LogoScene(engineLogo, random);
     }
 
     public IScene Scene { get; private set; }

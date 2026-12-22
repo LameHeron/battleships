@@ -93,6 +93,9 @@ public sealed class PlacementScene(Random random, PlayerBoard? board = null) : I
 
             if (Hud.Button("Internet", enabled: _board.IsReady))
                 next = new InternetScene(_board, random);
+
+            if (Hud.Button("Credits"))
+                next = new CreditsScene(_board, random);
         }
 
         Hud.EndButtons();

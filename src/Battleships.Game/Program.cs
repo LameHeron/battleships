@@ -5,7 +5,8 @@ using Battleships.Game.Presentation;
 
 using var window = new GameWindow("Battleships", 1280, 720);
 using var renderer = new Renderer(window);
-using var app = new GameApp(new SeaView(renderer), Random.Shared);
+using var app = new GameApp(
+    new SeaView(renderer), renderer.LoadImage("branding/LOGO_BRUTAL_WHT.png"), Random.Shared);
 
 var previous = window.Time;
 while (window.IsOpen)

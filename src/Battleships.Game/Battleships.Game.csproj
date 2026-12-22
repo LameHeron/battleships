@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <AssemblyName>Battleships</AssemblyName>
+    <ApplicationIcon>../../assets/source/app-icon/icon.ico</ApplicationIcon>
+    <!-- Linux players then do not need the ICU library. The game has no translated text. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Battleships.Core/Battleships.Core.csproj" />

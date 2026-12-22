@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 .DS_Store
+
+# Packaged downloads made by tools/package.sh
+/dist/

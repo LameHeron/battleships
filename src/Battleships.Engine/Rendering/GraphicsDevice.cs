@@ -20,11 +20,19 @@ internal sealed class GraphicsDevice : IDisposable
         for (var i = 0; i < requiredCount; i++)
             instanceExtensions.Add(Utf8.GetString(required[i]));
 
+        // Only the usual loader knows this extension. The macOS download has MoltenVK alone, without a loader.
+        var flags = VulkanHelpers.GetPlatformRequiredInstanceCreateFlags();
+        if (!IsSupported(VK.KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME))
+        {
+            instanceExtensions.Remove(VK.KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
+            flags &= ~VkInstanceCreateFlags.EnumeratePortabilityBitKHR;
+        }
+
         _instance = Vulkan.CreateInstance(
             new Instance.CreateInfo
             {
                 AppInfo = new VkApplicationInfo { ApiVersion = (int)VulkanHelpers.Api.VERSION_1_3 },
-                Flags = VulkanHelpers.GetPlatformRequiredInstanceCreateFlags(),
+                Flags = flags,
                 EnabledExtensions = instanceExtensions,
                 EnabledLayers = [],
             }
@@ -109,6 +117,17 @@ internal sealed class GraphicsDevice : IDisposable
         Device.Dispose();
         _instance.DestroySurfaceKHR(Surface, null);
         _instance.Dispose();
+    }
+
+    private static unsafe bool IsSupported(string instanceExtension)
+    {
+        var extensions = new VkExtensionProperties[Vulkan.EnumerateInstanceExtensionProperties_Count([])];
+        Vulkan.EnumerateInstanceExtensionProperties_Write([], extensions);
+        foreach (var extension in extensions)
+            if (Utf8.GetString(extension.ExtensionName) == instanceExtension)
+                return true;
+
+        return false;
     }
 
     private (PhysicalDevice, int) FindDevice()

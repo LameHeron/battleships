@@ -1,0 +1,48 @@
+schema: launchplay.game/v1
+id: com.lameheron.battleships
+title: Battleships
+tagline: Classic naval battles in 3D, against the computer or a friend
+descriptionFile: description.md
+description: >-
+  The classic game of Battleships in 3D. Place your fleet and sink the enemy's first,
+  against the computer or another player on your local network or over the internet.
+developer: LameHeron
+# releaseDate: "YYYY-MM-DD"  (TODO: add on the day of the first release)
+website: TODO
+genres: [strategy, board]
+tags: [3D, Turn-based, Local network, Peer-to-peer, Mouse]
+players: { min: 1, max: 2, online: true }
+media:
+  poster: art/poster.jpg
+  hero: art/hero.jpg
+  screenshots:
+    - art/shot-battle.jpg
+    - art/shot-placement.jpg
+    - art/shot-victory.jpg
+  accentColor: "#19526c"
+builds:
+  - platform: windows
+    arch: x64
+    version: "0.1.0"
+    url: TODO  # battleships-0.1.0-windows-x64.zip
+    sizeBytes: 41655282
+    sha256: 27a0cade5cd7eb959bf8a83dccfe0acb9995401d79af48a67292663231b8efe5
+    executable: Battleships/Battleships.exe
+    install: archive
+  - platform: macos
+    arch: arm64
+    version: "0.1.0"
+    url: TODO  # battleships-0.1.0-macos-arm64.zip
+    sizeBytes: 43603403
+    sha256: f3f876b7df616922f27972ebd39b274a8d6b4b958da9ec20b162995019e37144
+    executable: Battleships.app
+    install: archive
+  - platform: linux
+    arch: x64
+    version: "0.1.0"
+    url: TODO  # battleships-0.1.0-linux-x64.tar.gz
+    sizeBytes: 47771396
+    sha256: 9c3094487bf65a4fd354963cac79e14dcee4c7b079c448977231e34fdd9743c8
+    executable: Battleships/Battleships
+    install: archive
+# No "saves": the game does not store progress or settings.

@@ -1,4 +1,5 @@
 using System.Text;
+using Battleships.Engine.Rendering;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 
@@ -127,6 +128,17 @@ internal static class Hud
         var list = ImGui.GetBackgroundDrawList();
         list.AddText(point + new float2(1, 1), new ImColor8(0, 0, 0, 200), text);
         list.AddText(point, new ImColor8(255, 255, 255, 255), text);
+    }
+
+    /// <summary>Fills the window with a plain color and shows an image in the middle, half as wide as the window.</summary>
+    public static void FullScreenImage(Image image, float opacity)
+    {
+        var size = ImGui.GetIO().DisplaySize;
+        var half = new float2(size.X, size.X * image.Height / image.Width) / 4;
+        var list = ImGui.GetBackgroundDrawList();
+        list.AddRectFilled(new float2(0, 0), size, new ImColor8(12, 16, 20, 255));
+        list.AddImage(image.Texture, size / 2 - half, size / 2 + half, new float2(0, 0), new float2(1, 1),
+            new ImColor8(255, 255, 255, (byte)(255 * opacity)));
     }
 
     private static void Centered(string text, float width)

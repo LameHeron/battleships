@@ -21,6 +21,15 @@ dotnet test
 Left click picks up, places and shoots. Right click or R turns a ship you are placing. Escape
 closes the game.
 
+## Package
+
+`tools/package.sh` builds the downloads for Windows, macOS and Linux into `dist/`. It runs on a Mac with
+Apple silicon. The macOS app includes MoltenVK, so players do not need Homebrew. The version is in
+`Directory.Build.props`. After changing `assets/source/app-icon/icon.svg`, run `tools/make-icons.sh`
+(needs `brew install librsvg`).
+
+`launchplay/` describes the game for the [LaunchPlay](https://github.com/criticmind/launchplay) launcher.
+
 ## Structure
 
 | Path | What goes there |
@@ -31,6 +40,7 @@ closes the game.
 | `src/Battleships.Engine` | Our layer over BRUTAL: window, rendering, asset loading, audio, network connection. |
 | `src/Battleships.Game` | The application: scenes, 3D presentation, UI. Connects Core and Engine. |
 | `tests` | Automated tests. |
+| `tools` | Scripts that make the icons and the downloads. |
 
 Core and Engine do not reference each other. The match talks to `IOpponent`, which the computer
 player and the remote player both implement.
@@ -54,7 +64,10 @@ player and the remote player both implement.
 - To find games on a local network, broadcast to each network interface's own broadcast address.
   `255.255.255.255` fails on macOS when a VPN is the default route.
 
-## BRUTAL licence
+## Licence
 
-The game must show the BRUTAL logo before gameplay, include the copyright notice in its credits,
-and ship `NOTICE.txt`. The logo is in `assets/content/branding`.
+The [MIT licence with attribution](LICENSE): do what you like with the code, but products that use it
+must credit the original author where their users can see it.
+
+BRUTAL has its own licence. The game must show its logo before gameplay, include its copyright notice in
+the credits, and ship `NOTICE.txt`. The original logos are in `assets/source/branding`.

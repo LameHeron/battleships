@@ -1,5 +1,7 @@
+using Battleships.Engine.Assets;
 using Brutal.GlfwApi;
 using Brutal.Numerics;
+using Brutal.StbApi;
 using Brutal.VulkanApi;
 
 namespace Battleships.Engine.Platform;
@@ -43,6 +45,10 @@ public sealed class GameWindow : IDisposable
             throw;
         }
 
+        // On macOS the icon comes from the application bundle.
+        if (!OperatingSystem.IsMacOS())
+            SetIcon("branding/icon.png");
+
         Handle.OnKey += (handle, key, _, action, _) =>
         {
             if (action != GlfwKeyAction.Press)
@@ -82,6 +88,12 @@ public sealed class GameWindow : IDisposable
         var input = new FrameInput(pointer, _select, _alternate);
         (_select, _alternate) = (false, false);
         return input;
+    }
+
+    private unsafe void SetIcon(string path)
+    {
+        using var icon = Stb.Load(ContentPath.Resolve(path), 4);
+        Handle.SetIcon(1, new GlfwImage { Width = icon.Width, Height = icon.Height, Pixels = icon.Data });
     }
 
     public void Dispose()

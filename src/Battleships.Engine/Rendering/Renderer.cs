@@ -42,6 +42,7 @@ public sealed class Renderer : IDisposable
     private readonly VkFence _frameDone;
     private readonly List<Mesh> _meshes = [];
     private readonly List<Material> _materials = [];
+    private readonly List<Image> _images = [];
     private readonly ImGuiContextPtr _ui;
     private readonly GlfwBackend _uiInput;
     private readonly VulkanBackend _uiRenderer;
@@ -117,6 +118,14 @@ public sealed class Renderer : IDisposable
         var mesh = new Mesh(buffer, memory, vertices.Length);
         _meshes.Add(mesh);
         return mesh;
+    }
+
+    /// <summary>Loads a PNG file from the game's assets to draw with ImGui.</summary>
+    public Image LoadImage(string path)
+    {
+        var image = new Image(_graphics, _uiRenderer, _commandPool, ContentPath.Resolve(path));
+        _images.Add(image);
+        return image;
     }
 
     /// <summary>Compiles shaders/{name}.vert and shaders/{name}.frag from the game's assets.</summary>
@@ -299,6 +308,8 @@ public sealed class Renderer : IDisposable
         var device = _graphics.Device;
         device.WaitIdle();
 
+        foreach (var image in _images)
+            image.Dispose();
         _uiRenderer.Dispose();
         _uiInput.Dispose();
         ImGui.DestroyContext(_ui);
