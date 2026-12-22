@@ -1,5 +1,8 @@
 # Battleships
 
+[![Play on LaunchPlay](https://raw.githubusercontent.com/criticmind/launchplay/main/docs/badges/play.svg)](https://criticmind.ai/launchplay/open/?url=LameHeron/battleships/launchplay)
+[![Install LaunchPlay](https://raw.githubusercontent.com/criticmind/launchplay/main/docs/badges/install.svg)](https://github.com/criticmind/launchplay/releases/latest)
+
 A free 3D Battleships game for desktop, built with C# and the
 [BRUTAL](https://github.com/ahwootech/BRUTAL) framework. Play against the computer, or against
 another person over a direct connection with no game server.
