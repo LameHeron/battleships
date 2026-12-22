@@ -6,6 +6,7 @@
     <PackageVersion Include="Ahwoo.Brutal.Core" Version="2026.10.4" />
     <PackageVersion Include="Ahwoo.Brutal.Glfw" Version="2026.10.5" />
     <PackageVersion Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
+    <PackageVersion Include="Ahwoo.Brutal.Vulkan" Version="2026.10.3" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

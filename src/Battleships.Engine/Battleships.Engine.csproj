@@ -7,5 +7,6 @@
     <PackageReference Include="Ahwoo.Brutal.Core" />
     <PackageReference Include="Ahwoo.Brutal.Glfw" />
     <PackageReference Include="Ahwoo.Brutal.Numerics" />
+    <PackageReference Include="Ahwoo.Brutal.Vulkan" />
   </ItemGroup>
 </Project>

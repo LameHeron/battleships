@@ -6,7 +6,12 @@ another person over a direct connection with no game server.
 
 ## Run
 
-Requires the .NET 10 SDK.
+Requires the .NET 10 SDK, a Vulkan 1.3 GPU and [Git LFS](https://git-lfs.com). On macOS (Apple
+silicon) also install the Vulkan libraries:
+
+```sh
+brew install vulkan-loader molten-vk git-lfs
+```
 
 ```sh
 dotnet run --project src/Battleships.Game
@@ -32,6 +37,9 @@ player and the remote player both implement.
 ## Network play
 
 - `Core/Protocol` holds the messages, `Engine/Networking` holds the RakNet connection.
+- Over the internet, each player learns their own public address from a public STUN server, and the
+  players exchange it as an invite code. Moves then go directly between them. This is planned, not
+  built, and it cannot get through every router.
 - To find games on a local network, broadcast to each network interface's own broadcast address.
   `255.255.255.255` fails on macOS when a VPN is the default route.
 

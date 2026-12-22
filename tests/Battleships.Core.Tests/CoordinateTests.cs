@@ -1,4 +1,3 @@
-using Battleships.Core;
 using Xunit;
 
 namespace Battleships.Core.Tests;
