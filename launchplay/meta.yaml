@@ -7,8 +7,8 @@ description: >-
   The classic game of Battleships in 3D. Place your fleet and sink the enemy's first,
   against the computer or another player on your local network or over the internet.
 developer: LameHeron
-# releaseDate: "YYYY-MM-DD"  (TODO: add on the day of the first release)
-website: TODO
+releaseDate: "2026-12-22"
+website: https://github.com/LameHeron/battleships
 genres: [strategy, board]
 tags: [3D, Turn-based, Local network, Peer-to-peer, Mouse]
 players: { min: 1, max: 2, online: true }
@@ -24,25 +24,25 @@ builds:
   - platform: windows
     arch: x64
     version: "0.1.0"
-    url: TODO  # battleships-0.1.0-windows-x64.zip
-    sizeBytes: 41655282
-    sha256: 27a0cade5cd7eb959bf8a83dccfe0acb9995401d79af48a67292663231b8efe5
+    url: https://github.com/LameHeron/battleships/releases/download/v0.1.0/battleships-0.1.0-windows-x64.zip
+    sizeBytes: 41655274
+    sha256: 9f3aa428d7a049d84bd2945e80c1bd4f3e1eefba2cb9895ef6e09531fbedbfea
     executable: Battleships/Battleships.exe
     install: archive
   - platform: macos
     arch: arm64
     version: "0.1.0"
-    url: TODO  # battleships-0.1.0-macos-arm64.zip
-    sizeBytes: 43603403
-    sha256: f3f876b7df616922f27972ebd39b274a8d6b4b958da9ec20b162995019e37144
+    url: https://github.com/LameHeron/battleships/releases/download/v0.1.0/battleships-0.1.0-macos-arm64.zip
+    sizeBytes: 43603397
+    sha256: 048d47ae3cfd321bab2f286aee38f4422181f2a4d8a3ccc4a48cfe92607b6731
     executable: Battleships.app
     install: archive
   - platform: linux
     arch: x64
     version: "0.1.0"
-    url: TODO  # battleships-0.1.0-linux-x64.tar.gz
-    sizeBytes: 47771396
-    sha256: 9c3094487bf65a4fd354963cac79e14dcee4c7b079c448977231e34fdd9743c8
+    url: https://github.com/LameHeron/battleships/releases/download/v0.1.0/battleships-0.1.0-linux-x64.tar.gz
+    sizeBytes: 47771372
+    sha256: 5d5822c5fcffe21b4b1080db854e9c09e909609f5d37532285822e82d6ae36ed
     executable: Battleships/Battleships
     install: archive
 # No "saves": the game does not store progress or settings.
