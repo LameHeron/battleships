@@ -18,11 +18,14 @@ public sealed class TargetBoard
 {
     private readonly TargetCell[,] _cells = new TargetCell[GameRules.BoardSize, GameRules.BoardSize];
     private readonly List<int> _afloat = [.. GameRules.Fleet];
+    private readonly List<Ship> _sunkShips = [];
 
     public TargetCell this[Coordinate cell] => _cells[cell.Column, cell.Row];
 
     /// <summary>Lengths of the enemy ships that are not sunk yet.</summary>
     public IReadOnlyList<int> Afloat => _afloat;
+
+    public IReadOnlyList<Ship> SunkShips => _sunkShips;
 
     public bool IsDefeated => _afloat.Count == 0;
 
@@ -43,6 +46,10 @@ public sealed class TargetBoard
         var ship = ConnectedHits(target);
         if (!_afloat.Remove(ship.Count))
             throw new InvalidOperationException($"No ship of length {ship.Count} is left to sink");
+
+        var start = new Coordinate(ship.Min(cell => cell.Column), ship.Min(cell => cell.Row));
+        var isVertical = ship.Any(cell => cell.Row != start.Row);
+        _sunkShips.Add(new Ship(start, ship.Count, isVertical ? Orientation.Vertical : Orientation.Horizontal));
 
         foreach (var cell in ship)
             Set(cell, TargetCell.Sunk);

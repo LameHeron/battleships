@@ -18,7 +18,8 @@ dotnet run --project src/Battleships.Game
 dotnet test
 ```
 
-The game opens an empty window for now. Press Escape to close it.
+Left click picks up, places and shoots. Right click or R turns a ship you are placing. Escape
+closes the game.
 
 ## Structure
 

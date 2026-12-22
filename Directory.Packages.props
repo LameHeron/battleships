@@ -5,8 +5,14 @@
   <ItemGroup Label="BRUTAL">
     <PackageVersion Include="Ahwoo.Brutal.Core" Version="2026.10.4" />
     <PackageVersion Include="Ahwoo.Brutal.Glfw" Version="2026.10.5" />
+    <PackageVersion Include="Ahwoo.Brutal.ImGui" Version="2026.10.3" />
+    <PackageVersion Include="Ahwoo.Brutal.ImGui.Backends" Version="2026.10.3" />
     <PackageVersion Include="Ahwoo.Brutal.Numerics" Version="2026.10.2" />
+    <PackageVersion Include="Ahwoo.Brutal.ShaderC" Version="2026.10.3" />
+    <PackageVersion Include="Ahwoo.Brutal.Stb" Version="2026.10.3" />
     <PackageVersion Include="Ahwoo.Brutal.Vulkan" Version="2026.10.3" />
+    <PackageVersion Include="Ahwoo.Brutal.Vulkan.Abstractions" Version="2026.10.3" />
+    <PackageVersion Include="Ahwoo.Brutal.Vulkan.Vma" Version="2026.10.3" />
   </ItemGroup>
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
